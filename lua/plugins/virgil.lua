@@ -54,6 +54,9 @@ vim.api.nvim_create_autocmd("ModeChanged", {
 local root_markers = { ".virgil-lsp.json", "DEPS", ".git" }
 
 return {
+  -- LazyVim's noice.nvim drops window/showMessage notifications (folke/noice.nvim#1074),
+  -- hiding virgil-lsp warnings such as "Invalid project file ...".
+  { "folke/noice.nvim", opts = { lsp = { message = { enabled = false } } } },
   {
     "neovim/nvim-lspconfig",
     opts = {
