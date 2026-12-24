@@ -7,8 +7,11 @@ local paused_hints = {}
 local hints_group = vim.api.nvim_create_augroup("virgil_lsp_insert_hints", { clear = true })
 
 local function pause_hints(buf)
-  if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].filetype == "virgil"
-    and vim.lsp.inlay_hint.is_enabled({ bufnr = buf }) then
+  if
+    vim.api.nvim_buf_is_loaded(buf)
+    and vim.bo[buf].filetype == "virgil"
+    and vim.lsp.inlay_hint.is_enabled({ bufnr = buf })
+  then
     paused_hints[buf] = true
     vim.lsp.inlay_hint.enable(false, { bufnr = buf })
   end
@@ -16,23 +19,31 @@ end
 
 local function pause_during_insert(buf)
   local mode = vim.api.nvim_get_mode().mode
-  if mode:match("^[iR]") or mode:match("^ni") then pause_hints(buf) end
+  if mode:match("^[iR]") or mode:match("^ni") then
+    pause_hints(buf)
+  end
 end
 
 vim.api.nvim_create_autocmd("InsertEnter", {
   group = hints_group,
-  callback = function(args) pause_hints(args.buf) end,
+  callback = function(args)
+    pause_hints(args.buf)
+  end,
 })
 vim.api.nvim_create_autocmd("BufEnter", {
   group = hints_group,
-  callback = function(args) pause_during_insert(args.buf) end,
+  callback = function(args)
+    pause_during_insert(args.buf)
+  end,
 })
 vim.api.nvim_create_autocmd("LspAttach", {
   group = hints_group,
   callback = function(args)
     -- Wait until Snacks' scheduled callback has enabled LazyVim's hints.
     vim.schedule(function()
-      vim.schedule(function() pause_during_insert(args.buf) end)
+      vim.schedule(function()
+        pause_during_insert(args.buf)
+      end)
     end)
   end,
 })
@@ -42,10 +53,14 @@ vim.api.nvim_create_autocmd("ModeChanged", {
   callback = function()
     vim.schedule(function()
       local mode = vim.api.nvim_get_mode().mode
-      if mode ~= "n" and mode ~= "nt" then return end
+      if mode ~= "n" and mode ~= "nt" then
+        return
+      end
       for buf in pairs(paused_hints) do
         paused_hints[buf] = nil
-        if vim.api.nvim_buf_is_loaded(buf) then vim.lsp.inlay_hint.enable(true, { bufnr = buf }) end
+        if vim.api.nvim_buf_is_loaded(buf) then
+          vim.lsp.inlay_hint.enable(true, { bufnr = buf })
+        end
       end
     end)
   end,
@@ -69,8 +84,10 @@ return {
           -- Of the JSON files, only project files go to the server, so that it
           -- sees their unsaved edits.
           root_dir = function(bufnr, on_dir)
-            if vim.bo[bufnr].filetype == "json"
-              and vim.fs.basename(vim.api.nvim_buf_get_name(bufnr)) ~= ".virgil-lsp.json" then
+            if
+              vim.bo[bufnr].filetype == "json"
+              and vim.fs.basename(vim.api.nvim_buf_get_name(bufnr)) ~= ".virgil-lsp.json"
+            then
               return
             end
             on_dir(vim.fs.root(bufnr, root_markers))

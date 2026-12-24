@@ -97,10 +97,18 @@ return {
               return
             end
             local opts = { buffer = ev.buf }
-            vim.keymap.set("n", "<localleader>j", step_and_enter("RocqNext"),
-              vim.tbl_extend("force", opts, { desc = "Rocq: step forward (then j/k)" }))
-            vim.keymap.set("n", "<localleader>k", step_and_enter("RocqUndo"),
-              vim.tbl_extend("force", opts, { desc = "Rocq: step back (then j/k)" }))
+            vim.keymap.set(
+              "n",
+              "<localleader>j",
+              step_and_enter("RocqNext"),
+              vim.tbl_extend("force", opts, { desc = "Rocq: step forward (then j/k)" })
+            )
+            vim.keymap.set(
+              "n",
+              "<localleader>k",
+              step_and_enter("RocqUndo"),
+              vim.tbl_extend("force", opts, { desc = "Rocq: step back (then j/k)" })
+            )
           end)
         end,
       })
