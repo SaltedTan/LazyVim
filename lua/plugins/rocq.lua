@@ -69,10 +69,14 @@ end
 return {
   {
     "whonore/Coqtail",
-    -- Not lazy-loaded: its ftdetect is what marks *.v as Rocq rather than Verilog.
-    lazy = false,
+    ft = "coq",
     init = function()
-      vim.g.coqtail_coq_path = vim.fn.expand("~/.opam/sf/bin")
+      -- Mark *.v as Rocq so Coqtail can lazy-load on filetype instead of loading Python at startup.
+      vim.filetype.add({ extension = { v = "coq" } })
+      local sf_bin = vim.fn.expand("~/.opam/sf/bin")
+      if vim.fn.isdirectory(sf_bin) == 1 then
+        vim.g.coqtail_coq_path = sf_bin
+      end
       -- The default prefix, <leader>c, is LazyVim's "code" group.
       vim.g.coqtail_map_prefix = "<localleader>"
       -- No insert-mode mappings: with "\" as the prefix they would catch Rocq notation
@@ -82,9 +86,10 @@ return {
       vim.g.coqtail_auto_set_proof_diffs = "on"
     end,
     config = function()
+      local step_group = vim.api.nvim_create_augroup("rocq_step_mode", { clear = true })
       vim.api.nvim_create_autocmd("FileType", {
         pattern = "coq",
-        group = vim.api.nvim_create_augroup("rocq_step_mode", { clear = true }),
+        group = step_group,
         callback = function(ev)
           -- Replace Coqtail's \j and \k with versions that also enter step mode.
           vim.schedule(function()
@@ -97,6 +102,14 @@ return {
             vim.keymap.set("n", "<localleader>k", step_and_enter("RocqUndo"),
               vim.tbl_extend("force", opts, { desc = "Rocq: step back (then j/k)" }))
           end)
+        end,
+      })
+      vim.api.nvim_create_autocmd({ "BufLeave", "BufWipeout" }, {
+        group = step_group,
+        callback = function(ev)
+          if stepping == ev.buf then
+            leave_step_mode()
+          end
         end,
       })
     end,
